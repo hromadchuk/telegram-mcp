@@ -24,6 +24,7 @@ export function QrCode({ value }: QrCodeProps) {
         errorCorrectionLevel: 'H',
       },
       imageOptions: {
+        saveAsBlob: false,
         hideBackgroundDots: true,
         imageSize: 0.28,
         margin: 5,

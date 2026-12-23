@@ -24,7 +24,7 @@ Approve the installation if prompted. On first use, enter your own [Telegram API
 
 Your assistant checks the connection and tells you if a restart is needed. Paste the same prompt again to update. For Claude Desktop, specify “Install for Claude Desktop” in the prompt.
 
-On macOS, Windows and Linux desktops, `telegram-local` starts automatically and saves your session in the system credential store. Linux requires Secret Service. Your assistant receives the tool results you request.
+On macOS, Windows and Linux desktops, `telegram-local-mcp` starts automatically and saves your session in the system credential store. Linux requires Secret Service. Your assistant receives the tool results you request.
 
 ## What it can do
 

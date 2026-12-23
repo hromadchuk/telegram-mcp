@@ -7,7 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { parse, stringify } from 'smol-toml';
 import { z } from 'zod';
 
-const name = 'telegram-local';
+const name = 'telegram-local-mcp';
 const command = process.execPath;
 const args = [process.argv[1], 'serve'];
 const settings = z.record(z.string(), z.unknown());

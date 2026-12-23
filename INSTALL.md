@@ -32,5 +32,5 @@ Install or update the current client (`codex` or `claude-code`) unless the user 
    "<install-dir>/node" "<install-dir>/main.mjs" install codex
    ```
 
-3. Allow up to ten minutes for sign-in and poll until the process exits. Let the user sign in privately in the browser. Keep the sign-in URL, QR code, password and session out of chat. The installer verifies the account, reuses the session on updates and registers only `telegram-local`.
-4. After a successful exit, confirm that the installed `telegram-local` server starts and lists tools over stdio. Report the result and mention a restart only if the client needs one. Remove only the temporary downloads.
+3. Allow up to ten minutes for sign-in and poll until the process exits. Let the user sign in privately in the browser. Keep the sign-in URL, QR code, password and session out of chat. The installer verifies the account, reuses the session on updates and registers only `telegram-local-mcp`.
+4. After a successful exit, confirm that the installed `telegram-local-mcp` server starts and lists tools over stdio. Report the result and mention a restart only if the client needs one. Remove only the temporary downloads.

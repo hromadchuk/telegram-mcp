@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@mtcute/web": "0.31.0",
+    "@mtcute/web": "0.32.9",
     "qr-code-styling": "1.9.2",
     "react": "19.2.8",
     "react-dom": "19.2.8"

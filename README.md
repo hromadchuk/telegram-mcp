@@ -6,13 +6,13 @@
 
 Use Telegram from your AI assistant.
 
-Telegram MCP connects your personal Telegram account to Codex or Claude through a local [MCP](https://modelcontextprotocol.io/) server. Once connected, your assistant can search chats, read and send messages, work with files and media, and more.
+Telegram MCP connects your personal Telegram account to AI assistants that support local [MCP](https://modelcontextprotocol.io/) servers, including Codex and Claude. Once connected, your assistant can search chats, read and send messages, work with files and media, and more.
 
 Powered by [mtcute](https://mtcute.dev/), a modern TypeScript library for the Telegram MTProto API.
 
 ## Connect on this computer
 
-Paste this prompt into Codex or Claude Code on your computer.
+Paste this prompt into your AI assistant. It needs permission to run commands on your computer.
 
 ```text
 Install or update Telegram MCP for this app using INSTALL.md at https://github.com/hromadchuk/telegram-mcp and verify the local connection.
@@ -21,8 +21,6 @@ Install or update Telegram MCP for this app using INSTALL.md at https://github.c
 Your assistant downloads the [latest stable release](https://github.com/hromadchuk/telegram-mcp/releases/latest) for your computer and verifies it. You can install it without a GitHub account, Git or Node.js.
 
 Approve the installation if prompted. On first use, enter your own [Telegram API ID and API hash](https://my.telegram.org/apps) on the local sign-in page that opens in your browser. Scan the QR code in Telegram and enter your two-step verification password if requested. Keep these details out of chat.
-
-Your assistant checks the connection and tells you if a restart is needed. Paste the same prompt again to update. For Claude Desktop, specify “Install for Claude Desktop” in the prompt.
 
 On macOS, Windows and Linux desktops, `telegram-local-mcp` starts automatically and saves your session in the system credential store. Linux requires Secret Service. Your assistant receives the tool results you request.
 

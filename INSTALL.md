@@ -1,6 +1,6 @@
 # Telegram MCP installation for local agents
 
-Install or update the current client (`codex` or `claude-code`) unless the user names another target, including `claude-desktop`. Do the work on their computer with normal OS approval prompts. Use anonymous HTTPS downloads. Never request a GitHub login, token, terminal commands or Telegram credentials from the user.
+Identify the app hosting this chat and configure only that app unless the user names another target. Run commands on the user's computer with normal OS approvals. If local execution or local MCP over stdio is unavailable, explain the limitation before downloading anything. Use anonymous HTTPS downloads. Never request a GitHub login, token, terminal commands or Telegram credentials from the user.
 
 ## Download the latest stable release
 
@@ -26,11 +26,10 @@ Install or update the current client (`codex` or `claude-code`) unless the user 
 ## Connect
 
 1. Extract into `~/.local/share/telegram-mcp/<tag>` or `%LOCALAPPDATA%\Telegram MCP\<tag>`. Reuse a matching installation for this tag. If its files differ, use a fresh directory alongside it. Leave running versions intact. Ensure the bundled `node` is executable on Unix.
-2. Run the bundled executable with absolute paths. Replace `codex` with the selected target and use `node.exe` on Windows.
+2. Use absolute paths and the bundled `node` (`node.exe` on Windows). Choose the setup method for the target app.
 
-   ```sh
-   "<install-dir>/node" "<install-dir>/main.mjs" install codex
-   ```
+   - For Codex, Claude Code or Claude Desktop, run `"<install-dir>/node" "<install-dir>/main.mjs" install <target>` with `codex`, `claude-code` or `claude-desktop` respectively. Wait for a successful exit. The installer verifies the account and registers the server.
+   - For other local MCP clients, start `"<install-dir>/node" "<install-dir>/main.mjs" serve` over stdio and call `get_me` to verify sign-in privately. Once verified, use the app's documented MCP settings to register or update `telegram-local-mcp` with that same command and arguments. Preserve all other servers.
 
-3. Allow up to ten minutes for sign-in and poll until the process exits. Let the user sign in privately in the browser. Keep the sign-in URL, QR code, password and session out of chat. The installer verifies the account, reuses the session on updates and registers only `telegram-local-mcp`.
-4. After a successful exit, verify that the installed server reports `telegram-local-mcp` and the selected version (without the leading `v`) during initialization and lists tools over stdio. Report the result and mention a restart only if the client needs one. Remove only the temporary downloads.
+3. Allow up to ten minutes for browser sign-in. Updates reuse the saved session. Keep the sign-in URL, QR code, password, session and account details out of chat.
+4. Verify that the installed server reports `telegram-local-mcp` and the selected version (without the leading `v`) during initialization and lists tools over stdio. Report the result and mention a restart only if the client needs one. Remove only the temporary downloads.

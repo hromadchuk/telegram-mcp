@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { TelegramClient } from '@mtcute/node';
-import { z } from 'zod';
 
 import { serializePeer } from '../../common/serializers/peer.serializer.js';
 import { McpTool, type TelegramMcpToolHandler } from '../../decorators/mcp-tool.decorator.js';

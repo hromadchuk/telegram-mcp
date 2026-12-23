@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { Peer, tl } from '@mtcute/core';
+import { Long, type Peer, type tl } from '@mtcute/core';
 import { INVALID_PARAMS, ProtocolError } from '@modelcontextprotocol/server';
-import Long from 'long';
 import { z } from 'zod';
 
 export const peerIdSchema = z.union([z.number().int(), z.string().trim().min(1)]);

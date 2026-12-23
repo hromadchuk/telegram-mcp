@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['node_modules/**', 'backend/dist/**', 'frontend/dist/**', '.yarn/**'],
+    ignores: ['node_modules/**', '**/dist/**', '.yarn/**'],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
@@ -26,6 +26,18 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      '@typescript-eslint/member-ordering': [
+        'error',
+        {
+          default: [
+            'field',
+            'constructor',
+            ['public-method', 'public-get', 'public-set'],
+            ['protected-method', 'protected-get', 'protected-set'],
+            ['private-method', 'private-get', 'private-set'],
+          ],
+        },
+      ],
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -39,6 +51,11 @@ export default tseslint.config(
       'prefer-const': 'error',
       'padding-line-between-statements': [
         'error',
+        {
+          blankLine: 'always',
+          prev: 'block-like',
+          next: '*',
+        },
         {
           blankLine: 'always',
           prev: ['const', 'let'],

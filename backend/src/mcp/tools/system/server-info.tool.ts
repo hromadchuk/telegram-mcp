@@ -15,6 +15,6 @@ import { textResult } from '../../tool-result.js';
 @Injectable()
 export class ServerInfoTool implements McpToolHandler {
   public execute(): CallToolResult {
-    return textResult('The MCP server is running and the session is authorized.');
+    return textResult('Telegram MCP is running.');
   }
 }

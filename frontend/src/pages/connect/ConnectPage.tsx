@@ -1,28 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router';
 import { MemoryStorage, TelegramClient, tl } from '@mtcute/web';
 
 import { QrCode } from './QrCode';
 import { ConnectHeader } from './components/ConnectHeader';
 import styles from './ConnectPage.module.css';
 
-type Step = 'credentials' | 'qr' | 'password';
-
-interface OAuthAuthorizationRequest {
-  clientId: string;
-  redirectUri: string;
-  responseType: string;
-  codeChallenge: string;
-  codeChallengeMethod: string;
-  resource: string;
-  scope?: string;
-  state?: string;
-}
-
-interface ParsedAuthorizationRequest {
-  value: OAuthAuthorizationRequest | null;
-  error: string | null;
-}
+type Step = 'credentials' | 'qr' | 'password' | 'connected';
 
 interface PasswordRequest {
   resolve: (password: string) => void;
@@ -33,7 +16,7 @@ export function ConnectPage() {
   const clientRef = useRef<TelegramClient | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const passwordRequestRef = useRef<PasswordRequest | null>(null);
-  const [authorizationRequest] = useState(parseAuthorizationRequest);
+  const [token] = useState(() => window.location.hash.slice(1));
   const [step, setStep] = useState<Step>('credentials');
   const [apiId, setApiId] = useState('');
   const [apiHash, setApiHash] = useState('');
@@ -42,10 +25,12 @@ export function ConnectPage() {
   const [qrScanned, setQrScanned] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(authorizationRequest.error);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    window.history.replaceState(null, '', window.location.pathname);
+
     return () => {
       abortConnection();
       void clientRef.current?.destroy();
@@ -62,8 +47,24 @@ export function ConnectPage() {
     return () => window.clearInterval(timer);
   }, [qrExpiresAt, step]);
 
-  if (!authorizationRequest.value) {
-    return <Navigate replace to="/" />;
+  if (!/^[a-f0-9]{64}$/.test(token) || step === 'connected') {
+    const connected = step === 'connected';
+
+    return (
+      <main className={styles.page}>
+        <div className={styles.shell}>
+          <ConnectHeader />
+          <section className={styles.card} role="status">
+            <h1 className={styles.title}>{connected ? 'Signed in to Telegram' : 'Sign-in link expired'}</h1>
+            <p className={styles.subtitle}>
+              {connected
+                ? 'You can close this window and return to your assistant.'
+                : 'Ask your assistant to reopen Telegram sign-in.'}
+            </p>
+          </section>
+        </div>
+      </main>
+    );
   }
 
   async function submitCredentials(event: FormEvent<HTMLFormElement>) {
@@ -76,8 +77,12 @@ export function ConnectPage() {
 
       const numericApiId = Number(apiId);
 
-      if (!Number.isInteger(numericApiId) || numericApiId <= 0) {
-        throw new Error('API ID must be a positive integer.');
+      if (!Number.isInteger(numericApiId) || numericApiId <= 0 || numericApiId > 2147483647) {
+        throw new Error('Check the API ID shown in your Telegram app settings.');
+      }
+
+      if (!/^[a-f0-9]{32}$/i.test(apiHash.trim())) {
+        throw new Error('Check your API hash. It should contain 32 hexadecimal characters.');
       }
 
       const client = new TelegramClient({
@@ -113,7 +118,8 @@ export function ConnectPage() {
         },
       });
 
-      await finish();
+      abortController.signal.throwIfAborted();
+      await finish(client);
     } catch (reason) {
       if (!isAbortError(reason)) {
         setError(getErrorMessage(reason));
@@ -151,47 +157,40 @@ export function ConnectPage() {
     request.resolve(password);
   }
 
-  async function finish() {
-    const client = requireClient();
+  async function finish(client: TelegramClient) {
     const session = await client.exportSession();
-    const request = authorizationRequest.value;
 
-    if (!request) {
-      throw new Error('OAuth authorization request is missing.');
-    }
-
-    const response = await fetch('/oauth/complete', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        ...request,
-        apiId: Number(apiId),
-        apiHash: apiHash.trim(),
-        session,
-      }),
-    });
-    const result = (await response.json()) as {
-      redirectTo?: string;
-      error_description?: string;
-    };
-
-    if (!response.ok || !result.redirectTo) {
-      throw new Error(result.error_description ?? 'Unable to complete OAuth authorization.');
-    }
-
-    setPassword('');
     await destroyClient();
-    window.location.replace(result.redirectTo);
+    setPassword('');
+
+    await saveSession(session);
+    setApiId('');
+    setApiHash('');
+    setQrUrl('');
+    setStep('connected');
   }
 
-  function requireClient(): TelegramClient {
-    if (!clientRef.current) {
-      throw new Error('Telegram connection was lost. Start again.');
+  async function saveSession(session: string) {
+    const credentials = { apiId: Number(apiId), apiHash: apiHash.trim(), session };
+    let response: Response;
+
+    try {
+      response = await fetch('/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify(credentials),
+      });
+    } catch {
+      throw new Error('Could not reach the local server. Ask your assistant to reopen Telegram sign-in.');
     }
 
-    return clientRef.current;
+    if (response.status === 403) {
+      throw new Error('Sign-in expired. Ask your assistant to reopen Telegram sign-in.');
+    }
+
+    if (!response.ok) {
+      throw new Error('Could not save your session. Check access to the system credential store.');
+    }
   }
 
   function abortConnection() {
@@ -217,20 +216,20 @@ export function ConnectPage() {
         <ConnectHeader />
         <section className={styles.card}>
           <h1 className={styles.title}>Connect your Telegram</h1>
-          <p className={styles.subtitle}>Sign in to finish connecting Telegram MCP to your AI workspace.</p>
+          <p className={styles.subtitle}>Use your own Telegram API ID and API hash to sign in on this computer.</p>
 
-          {step === 'credentials' && authorizationRequest.value && (
+          {step === 'credentials' && (
             <form className={styles.form} onSubmit={submitCredentials}>
               <p className={styles.formIntro}>
-                For security, use your own Telegram app credentials from{' '}
+                Get your Telegram app credentials from{' '}
                 <a href="https://my.telegram.org/apps" rel="noreferrer" target="_blank">
                   my.telegram.org/apps
                 </a>
-                . This helps stop attackers from abusing shared credentials and affecting other users.
+                . Keep them private and enter them only here.
               </p>
 
               <label className={styles.field}>
-                <span className={styles.label}>api_id</span>
+                <span className={styles.label}>API ID</span>
                 <input
                   className={styles.input}
                   inputMode="numeric"
@@ -243,12 +242,13 @@ export function ConnectPage() {
               </label>
 
               <label className={styles.field}>
-                <span className={styles.label}>api_hash</span>
+                <span className={styles.label}>API hash</span>
                 <input
                   className={styles.input}
                   autoComplete="off"
                   name="apiHash"
-                  placeholder="8f4c2a91d7e64b0fa5c8139e2d476b20"
+                  type="password"
+                  placeholder="32 characters"
                   required
                   value={apiHash}
                   onChange={(event) => setApiHash(event.target.value)}
@@ -308,46 +308,17 @@ export function ConnectPage() {
             </form>
           )}
 
-          {error && <p className={styles.error}>{error}</p>}
+          {error && (
+            <p className={styles.error} role="alert">
+              {error}
+            </p>
+          )}
         </section>
 
-        <p className={styles.footer}>Credentials are encrypted and never stored on our server</p>
+        <p className={styles.footer}>Your session is saved in the credential store on this computer.</p>
       </div>
     </main>
   );
-}
-
-function parseAuthorizationRequest(): ParsedAuthorizationRequest {
-  const params = new URLSearchParams(window.location.search);
-  const required = {
-    clientId: params.get('client_id'),
-    redirectUri: params.get('redirect_uri'),
-    responseType: params.get('response_type'),
-    codeChallenge: params.get('code_challenge'),
-    codeChallengeMethod: params.get('code_challenge_method'),
-    resource: params.get('resource'),
-  };
-
-  if (Object.values(required).some((value) => !value)) {
-    return {
-      value: null,
-      error: null,
-    };
-  }
-
-  return {
-    value: {
-      clientId: required.clientId!,
-      redirectUri: required.redirectUri!,
-      responseType: required.responseType!,
-      codeChallenge: required.codeChallenge!,
-      codeChallengeMethod: required.codeChallengeMethod!,
-      resource: required.resource!,
-      scope: params.get('scope') ?? undefined,
-      state: params.get('state') ?? undefined,
-    },
-    error: null,
-  };
 }
 
 function isAbortError(error: unknown): boolean {

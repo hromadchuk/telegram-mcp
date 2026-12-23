@@ -43,6 +43,7 @@ export class GetDialogsTool implements TelegramMcpToolHandler {
     } else if (params.offset_peer) {
       offsetPeer = await client.resolvePeer(params.offset_peer);
     }
+
     const dialogs = [];
 
     for await (const dialog of client.iterDialogs({

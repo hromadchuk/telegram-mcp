@@ -91,6 +91,7 @@ function decodeObject(
       if (!argument.typeModifiers?.predicate) {
         throw new ProtocolError(INVALID_PARAMS, `Missing required parameter ${constructorName}.${argument.name}`);
       }
+
       continue;
     }
 

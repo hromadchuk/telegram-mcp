@@ -1,9 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DiscoveryModule } from '@nestjs/core';
 
-import { AuthModule } from '../auth/auth.module.js';
-import { McpController } from './mcp.controller.js';
-import { McpService } from './mcp.service.js';
+import { LocalSession } from '../session.js';
 import { McpToolRegistry } from './mcp-tool.registry.js';
 import { PeerReferenceService } from './peer-reference.service.js';
 import { GetMeTool } from './tools/account/get-me.tool.js';
@@ -34,10 +32,9 @@ import { GetStarsTransactionsTool } from './tools/stars/get-stars-transactions.t
 import { ServerInfoTool } from './tools/system/server-info.tool.js';
 
 @Module({
-  imports: [AuthModule, DiscoveryModule],
-  controllers: [McpController],
+  imports: [DiscoveryModule],
   providers: [
-    McpService,
+    LocalSession,
     McpToolRegistry,
     PeerReferenceService,
     TlCatalogService,

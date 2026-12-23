@@ -24,23 +24,12 @@
   color: #202b36;
   font-size: 15px;
   font-weight: 700;
-  text-decoration: none;
 }
 
 .brandMark {
   display: block;
   width: 29px;
   height: 29px;
-}
-
-.backLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: #168acd;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
 }
 
 .card {

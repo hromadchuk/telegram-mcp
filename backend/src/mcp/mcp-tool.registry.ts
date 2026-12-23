@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
-import { MemoryStorage, TelegramClient } from '@mtcute/node';
 
-import type { AccessToken } from '../auth/token.service.js';
+import { LocalSession } from '../session.js';
 import {
   MCP_TOOL_METADATA,
   type McpToolHandler,
@@ -18,15 +17,19 @@ interface ToolProvider {
 
 @Injectable()
 export class McpToolRegistry {
-  public constructor(private readonly discoveryService: DiscoveryService) {}
+  public constructor(
+    private readonly discoveryService: DiscoveryService,
+    private readonly session: LocalSession,
+  ) {}
 
-  public register(server: McpServer, accessToken: AccessToken): void {
+  public register(server: McpServer): void {
     const names = new Set<string>();
 
     for (const { handler, options } of this.getTools()) {
       if (names.has(options.name)) {
         throw new Error(`MCP tool ${options.name} is registered more than once.`);
       }
+
       names.add(options.name);
 
       const config = {
@@ -37,13 +40,11 @@ export class McpToolRegistry {
       };
 
       if (options.inputSchema) {
-        server.registerTool(options.name, { ...config, inputSchema: options.inputSchema }, async (input) =>
-          this.execute(handler, options.requiresClient, accessToken, input),
+        server.registerTool(options.name, { ...config, inputSchema: options.inputSchema }, (input) =>
+          this.execute(handler, options.requiresClient, input),
         );
       } else {
-        server.registerTool(options.name, config, async () => {
-          return this.execute(handler, options.requiresClient, accessToken, undefined);
-        });
+        server.registerTool(options.name, config, () => this.execute(handler, options.requiresClient));
       }
     }
   }
@@ -78,29 +79,14 @@ export class McpToolRegistry {
   private async execute(
     handler: McpToolHandler | TelegramMcpToolHandler,
     requiresClient: boolean | undefined,
-    accessToken: AccessToken,
-    input: unknown,
+    input?: unknown,
   ): Promise<CallToolResult> {
     if (!requiresClient) {
       return (handler as McpToolHandler).execute(input);
     }
 
-    const client = new TelegramClient({
-      apiId: accessToken.apiId,
-      apiHash: accessToken.apiHash,
-      storage: new MemoryStorage(),
-      disableUpdates: true,
-      network: {
-        middlewares: [],
-      },
-    });
+    const tool = handler as TelegramMcpToolHandler;
 
-    try {
-      await client.importSession(accessToken.session);
-
-      return await (handler as TelegramMcpToolHandler).execute(client, input);
-    } finally {
-      await client.destroy();
-    }
+    return this.session.run((client) => tool.execute(client, input));
   }
 }

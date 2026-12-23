@@ -9,6 +9,14 @@ import { GetChatTool } from './tools/chats/get-chat.tool.js';
 import { GetContactsTool } from './tools/contacts/get-contacts.tool.js';
 import { GetDialogsTool } from './tools/dialogs/get-dialogs.tool.js';
 import { SearchChatsTool } from './tools/dialogs/search-chats.tool.js';
+import { DislikeFeedPostTool } from './tools/feed/dislike-feed-post.tool.js';
+import { GetFeedInterestCategoriesTool } from './tools/feed/get-feed-interest-categories.tool.js';
+import { GetFeedSponsoredMessagesTool } from './tools/feed/get-feed-sponsored-messages.tool.js';
+import { GetFeedTool } from './tools/feed/get-feed.tool.js';
+import { GetForYouFeedTool } from './tools/feed/get-for-you-feed.tool.js';
+import { LikeFeedPostTool } from './tools/feed/like-feed-post.tool.js';
+import { MarkFeedAsReadTool } from './tools/feed/mark-feed-as-read.tool.js';
+import { SetFeedInterestCategoriesTool } from './tools/feed/set-feed-interest-categories.tool.js';
 import { GetGiftsTool } from './tools/gifts/get-gifts.tool.js';
 import { SetGiftVisibilityTool } from './tools/gifts/set-gift-visibility.tool.js';
 import { UpgradeGiftTool } from './tools/gifts/upgrade-gift.tool.js';
@@ -43,6 +51,14 @@ import { ServerInfoTool } from './tools/system/server-info.tool.js';
     GetContactsTool,
     GetDialogsTool,
     SearchChatsTool,
+    GetFeedTool,
+    GetForYouFeedTool,
+    GetFeedInterestCategoriesTool,
+    SetFeedInterestCategoriesTool,
+    LikeFeedPostTool,
+    DislikeFeedPostTool,
+    MarkFeedAsReadTool,
+    GetFeedSponsoredMessagesTool,
     GetGiftsTool,
     SetGiftVisibilityTool,
     UpgradeGiftTool,

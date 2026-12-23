@@ -1,10 +1,10 @@
-name: Local MCP preview
+name: Telegram MCP release
 
 on:
   push:
-    branches: [local]
+    branches: [main]
 
-concurrency: local-preview-${{ github.sha }}
+concurrency: release-${{ github.ref }}
 
 permissions:
   contents: read
@@ -16,6 +16,8 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel, ubuntu-24.04, ubuntu-24.04-arm, windows-2025, windows-11-arm]
     runs-on: ${{ matrix.os }}
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -26,6 +28,13 @@ jobs:
           architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
           package-manager-cache: false
       - run: node .yarn/releases/yarn-4.18.0.cjs install --immutable --mode=skip-build
+      - if: matrix.os == 'ubuntu-24.04'
+        run: |
+          node .yarn/releases/yarn-4.18.0.cjs lint
+          node .yarn/releases/yarn-4.18.0.cjs typecheck
+      - id: version
+        shell: bash
+        run: node -p "'tag=v' + require('./package.json').version" >> "$GITHUB_OUTPUT"
       - run: node .yarn/releases/yarn-4.18.0.cjs package
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -52,21 +61,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
-          tag="local-$GITHUB_SHA"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a stable version in package.json" >&2
+            exit 1
+          fi
+
           files=(telegram-mcp-{darwin,linux,win32}-{arm64,x64}.zip)
           sha256sum "${files[@]}" > SHA256SUMS
 
-          if draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null); then
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
             if [[ "$draft" != true ]]; then
-              echo "$tag already published"
+              echo "$TAG already published"
               exit 0
             fi
           else
-            gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" \
-              --title "Telegram MCP preview ${GITHUB_SHA:0:8}" \
-              --notes "Local desktop builds. See https://github.com/$GH_REPO/tree/local for installation."
+            gh release create "$TAG" --draft --target "$GITHUB_SHA" \
+              --title "Telegram MCP $TAG" \
+              --notes "[Install Telegram MCP](https://github.com/$GH_REPO#connect-on-this-computer)"
           fi
 
-          gh release upload "$tag" "${files[@]}" SHA256SUMS --clobber
-          gh release edit "$tag" --draft=false --prerelease --latest=false
+          gh release upload "$TAG" "${files[@]}" SHA256SUMS --clobber
+          gh release edit "$TAG" --target "$GITHUB_SHA" --draft=false --latest

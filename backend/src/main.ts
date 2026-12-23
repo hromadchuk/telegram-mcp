@@ -3,6 +3,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { NestFactory } from '@nestjs/core';
 
+import packageJson from '../../package.json' with { type: 'json' };
 import { McpModule } from './mcp/mcp.module.js';
 import { McpToolRegistry } from './mcp/mcp-tool.registry.js';
 import { clients, install } from './install.js';
@@ -32,7 +33,7 @@ async function main(command = 'serve') {
   const app = await NestFactory.createApplicationContext(McpModule, { logger: false, abortOnError: false });
   const registry = app.get(McpToolRegistry);
   const transport = serveStdio(() => {
-    const server = new McpServer({ name: 'telegram-local-mcp', version: '0.2.0' });
+    const server = new McpServer({ name: 'telegram-local-mcp', version: packageJson.version });
 
     registry.register(server);
 

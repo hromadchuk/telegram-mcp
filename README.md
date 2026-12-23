@@ -15,10 +15,10 @@ Powered by [mtcute](https://mtcute.dev/), a modern TypeScript library for the Te
 Paste this prompt into Codex or Claude Code on your computer.
 
 ```text
-Install or update Telegram MCP for this app from https://github.com/hromadchuk/telegram-mcp/tree/local. Follow INSTALL.md and verify the local connection.
+Install or update Telegram MCP for this app using INSTALL.md at https://github.com/hromadchuk/telegram-mcp and verify the local connection.
 ```
 
-Your assistant downloads the preview for your computer from [GitHub Releases](https://github.com/hromadchuk/telegram-mcp/releases) and verifies it. You can install it without a GitHub account, Git or Node.js.
+Your assistant downloads the [latest stable release](https://github.com/hromadchuk/telegram-mcp/releases/latest) for your computer and verifies it. You can install it without a GitHub account, Git or Node.js.
 
 Approve the installation if prompted. On first use, enter your own [Telegram API ID and API hash](https://my.telegram.org/apps) on the local sign-in page that opens in your browser. Scan the QR code in Telegram and enter your two-step verification password if requested. Keep these details out of chat.
 
